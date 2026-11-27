@@ -56,6 +56,17 @@ export interface LabelEdit {
   FromFullSync: boolean;
 }
 
+export interface ArchiveChatAction {
+  archived: boolean;
+}
+
+export interface Archive {
+  JID: string;
+  Timestamp: string;
+  Action: ArchiveChatAction;
+  FromFullSync: boolean;
+}
+
 export interface LabelAssociationChatAction {
   labeled: boolean;
 }

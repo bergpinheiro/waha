@@ -213,7 +213,11 @@ import { LidToPhoneNumber } from '@waha/structures/lids.dto';
 import { exclude } from '@waha/utils/reactive/ops/exclude';
 import * as lodash from 'lodash';
 
-import { refusedRequestError } from './chats.gows';
+import {
+  eventToChatArchiveDTO,
+  isChatArchiveEvent,
+  refusedRequestError,
+} from './chats.gows';
 import {
   eventToLabelChatAssociationDTO,
   eventToLabelDTO,
@@ -285,6 +289,8 @@ enum WhatsMeowEvent {
   GROUP_INFO = 'events.GroupInfo',
   JOINED_GROUP = 'events.JoinedGroup',
   GROUP_JOIN_REQUEST = 'gows.GroupJoinRequestEvent',
+  // Chats
+  ARCHIVE = 'events.Archive',
   // Labels
   LABEL_EDIT = 'events.LabelEdit',
   LABEL_ASSOCIATION_CHAT = 'events.LabelAssociationChat',
@@ -940,6 +946,18 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
 
     this.events2.get(WAHAEvents.LABEL_CHAT_ADDED).switch(labelChatAdded$);
     this.events2.get(WAHAEvents.LABEL_CHAT_DELETED).switch(labelChatDeleted$);
+
+    //
+    // Chats
+    //
+    const chatArchive$ = all$.pipe(
+      onlyEvent(WhatsMeowEvent.ARCHIVE),
+      exclude(isFromFullSync),
+      filter(isChatArchiveEvent),
+      filter((event: any) => this.jids.include(event?.JID)),
+      map(eventToChatArchiveDTO),
+    );
+    this.events2.get(WAHAEvents.CHAT_ARCHIVE).switch(chatArchive$);
   }
 
   @Activity()
