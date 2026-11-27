@@ -213,6 +213,7 @@ import { LidToPhoneNumber } from '@waha/structures/lids.dto';
 import { exclude } from '@waha/utils/reactive/ops/exclude';
 import * as lodash from 'lodash';
 
+import { refusedRequestError } from './chats.gows';
 import {
   eventToLabelChatAssociationDTO,
   eventToLabelDTO,
@@ -3043,6 +3044,31 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
       read: false,
     });
     await promisify(this.client.MarkChatUnread)(request);
+    return { success: true };
+  }
+
+  @Activity()
+  public async chatsArchiveChat(chatId: string): Promise<any> {
+    return this.chatsPutArchive(chatId, true);
+  }
+
+  @Activity()
+  public async chatsUnarchiveChat(chatId: string): Promise<any> {
+    return this.chatsPutArchive(chatId, false);
+  }
+
+  protected async chatsPutArchive(chatId: string, archive: boolean) {
+    const jid = await this.hooks.wid.chat.promise(chatId, 'chatsPutArchive');
+    const request = new messages.ChatArchiveRequest({
+      session: this.session,
+      jid: jid,
+      archive: archive,
+    });
+    try {
+      await promisify(this.client.ArchiveChat)(request);
+    } catch (error) {
+      throw refusedRequestError(error);
+    }
     return { success: true };
   }
 
